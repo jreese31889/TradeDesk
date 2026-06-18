@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the TradeDesk application",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "trade": { "type": "string" },
+        "role": { "type": "string" },
+        "companyId": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "companyId"]
+    },
+    "CompanyTenant": {
+      "title": "Company Tenant",
+      "description": "A company representation in the system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "icon": { "type": "string" },
+        "laborRate": { "type": "number" },
+        "taxPercentage": { "type": "number" },
+        "disclaimer": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "stripePublishableKey": { "type": "string" },
+        "stripeSecretKey": { "type": "string" },
+        "stripeConnected": { "type": "boolean" },
+        "trade": { "type": "string" },
+        "tradeSpecialization": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "searchRadius": { "type": "string" },
+        "leadTargetProfile": { "type": "string" },
+        "autonomousProspectingEnabled": { "type": "boolean" },
+        "tracksMaterials": { "type": "boolean" }
+      },
+      "required": ["id", "name", "email", "ownerId"]
+    },
+    "Draft": {
+      "title": "Draft",
+      "description": "A draft text or processed task",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "voice_note": { "type": "string" },
+        "detected_task": { "type": "string" },
+        "title": { "type": "string" },
+        "output_text": { "type": "string" },
+        "total_cost": { "type": "number" },
+        "missing_info": { "type": "string" },
+        "fallback_used": { "type": "boolean" },
+        "companyId": { "type": "string" },
+        "userId": { "type": "string" },
+        "extracted_materials": { "type": "object" },
+        "estimated_hours": { "type": "number" },
+        "qboSynced": { "type": "boolean" },
+        "calendarScheduled": { "type": "boolean" },
+        "proxtraOrdered": { "type": "boolean" },
+        "proxtraOrderId": { "type": "string" }
+      },
+      "required": ["id", "userId"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "A formalized output",
+      "type": "object",
+      "properties": {
+        "documentType": { "type": "string" },
+        "totalCost": { "type": "number" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "object" },
+        "companyId": { "type": "string" },
+        "outputText": { "type": "string" },
+        "voiceNote": { "type": "string" },
+        "userId": { "type": "string" },
+        "paymentStatus": { "type": "string" },
+        "qboSynced": { "type": "boolean" },
+        "calendarScheduled": { "type": "boolean" },
+        "proxtraOrdered": { "type": "boolean" },
+        "proxtraOrderId": { "type": "string" }
+      },
+      "required": ["title", "userId"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Lead CRM info",
+      "type": "object",
+      "properties": {
+        "pipelineStage": { "type": "string" },
+        "qboSynced": { "type": "boolean" },
+        "calendarScheduled": { "type": "boolean" },
+        "proxtraOrdered": { "type": "boolean" },
+        "proxtraOrderId": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["userId"]
+    },
+    "CalendarEvent": {
+      "title": "Calendar Event",
+      "description": "Scheduled event",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "companyId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "userId"]
+    },
+    "ProXtraOrder": {
+      "title": "ProXtra Order",
+      "description": "Order submitted to ProXtra",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "leadId": { "type": "string" },
+        "leadName": { "type": "string" },
+        "amount": { "type": "number" },
+        "materials": { "type": "object" },
+        "status": { "type": "string" },
+        "deliveryPreference": { "type": "string" },
+        "pickupStore": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "userId"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profiles."
+    },
+    "companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyTenant" },
+      "description": "Stores tenant company entries."
+    },
+    "drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/Draft" },
+      "description": "Stores document drafts."
+    },
+    "documents/{docId}": {
+      "schema": { "$ref": "#/entities/Document" },
+      "description": "Stores finalized processed documents."
+    },
+    "leads_crm/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Stores tracked leads by user."
+    },
+    "calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Stores events for jobs."
+    },
+    "proxtra_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ProXtraOrder" },
+      "description": "Stores created ProXtra orders."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "TradeDesk",
+  "description": "Transforms messy voice note transcriptions from professional contractors into polished, client-ready documents, estimates, invoices, follow-ups, change orders, and review requests.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

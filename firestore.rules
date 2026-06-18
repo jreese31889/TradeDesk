@@ -1,0 +1,167 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // Users
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'companyId', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && data.email is string && data.email.size() <= 128
+        && data.companyId is string && data.companyId.size() <= 128
+        && data.createdAt is string && data.createdAt.size() <= 128
+        && data.id == request.auth.uid
+        && data.keys().size() >= 5 && data.keys().size() <= 7;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidUser(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(userId) 
+        && userId == request.auth.uid 
+        && isValidUser(incoming()) 
+        && incoming().id == existing().id 
+        && incoming().companyId == existing().companyId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'trade', 'role']);
+    }
+
+    // Companies
+    function isValidCompany(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'ownerId', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && data.email is string && data.email.size() <= 128
+        && data.ownerId is string && data.ownerId.size() <= 128
+        && data.createdAt is string && data.createdAt.size() <= 128
+        && data.ownerId == request.auth.uid;
+    }
+
+    match /companies/{companyId} {
+      allow read: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(companyId) && isValidCompany(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(companyId) 
+        && isValidCompany(incoming()) 
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tagline', 'phone', 'email', 'address', 'primaryColor', 'icon', 'laborRate', 'taxPercentage', 'disclaimer', 'stripePublishableKey', 'stripeSecretKey', 'stripeConnected', 'trade', 'tradeSpecialization', 'businessAddress', 'searchRadius', 'leadTargetProfile', 'autonomousProspectingEnabled', 'tracksMaterials']);
+    }
+
+    // Drafts
+    function isValidDraft(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'companyId'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.companyId is string && data.companyId.size() <= 128
+        && data.userId == request.auth.uid;
+    }
+
+    match /drafts/{draftId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(draftId) && isValidDraft(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(draftId) 
+        && isValidDraft(incoming()) 
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['timestamp', 'voice_note', 'detected_task', 'title', 'output_text', 'total_cost', 'missing_info', 'fallback_used', 'extracted_materials', 'estimated_hours', 'qboSynced', 'calendarScheduled', 'proxtraOrdered', 'proxtraOrderId']);
+      allow delete: if isSignedIn() && isValidId(draftId) && existing().userId == request.auth.uid;
+    }
+
+    // Documents
+    function isValidDocument(data) {
+      return data.keys().hasAll(['userId', 'title', 'companyId', 'createdAt'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.companyId is string && data.companyId.size() <= 128
+        && data.createdAt is timestamp
+        && data.userId == request.auth.uid;
+    }
+
+    match /documents/{docId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(docId) && isValidDocument(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(docId) 
+        && isValidDocument(incoming()) 
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['documentType', 'totalCost', 'title', 'outputText', 'voiceNote', 'paymentStatus', 'qboSynced', 'calendarScheduled', 'proxtraOrdered', 'proxtraOrderId']);
+      allow delete: if isSignedIn() && isValidId(docId) && existing().userId == request.auth.uid;
+    }
+
+    // Leads
+    function isValidLead(data) {
+      return data.keys().hasAll(['userId'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.userId == request.auth.uid;
+    }
+
+    match /leads_crm/{leadId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(leadId) && isValidLead(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(leadId) 
+        && isValidLead(incoming()) 
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pipelineStage', 'qboSynced', 'calendarScheduled', 'proxtraOrdered', 'proxtraOrderId']);
+      allow delete: if isSignedIn() && isValidId(leadId) && existing().userId == request.auth.uid;
+    }
+
+    // Calendar Events
+    function isValidEvent(data) {
+      return data.keys().hasAll(['userId', 'title', 'startTime', 'endTime'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.startTime is string && data.startTime.size() <= 128
+        && data.endTime is string && data.endTime.size() <= 128
+        && data.userId == request.auth.uid;
+    }
+
+    match /calendar_events/{eventId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(eventId) && isValidEvent(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(eventId) 
+        && isValidEvent(incoming()) 
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'startTime', 'endTime', 'companyId', 'leadId', 'status']);
+      allow delete: if isSignedIn() && isValidId(eventId) && existing().userId == request.auth.uid;
+    }
+
+    // ProXtra Orders
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'id'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.id is string && data.id.size() <= 128
+        && data.userId == request.auth.uid;
+    }
+
+    match /proxtra_orders/{orderId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming());
+      allow update: if isSignedIn() 
+        && isValidId(orderId) 
+        && isValidOrder(incoming()) 
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['companyId', 'companyName', 'leadId', 'leadName', 'amount', 'materials', 'status', 'deliveryPreference', 'pickupStore']);
+      allow delete: if isSignedIn() && isValidId(orderId) && existing().userId == request.auth.uid;
+    }
+  }
+}
